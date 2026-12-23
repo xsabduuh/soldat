@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Soldat</title>
+<meta name="theme-color" content="#0e1f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soldat">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#0e1f14; --bg2:#12281a; --panel:#183322; --panel2:#1d3d29;
+  --line:#2e5a3c; --ink:#e8f2e4; --muted:#9db8a2; --gold:#d9a441;
+  --amber:#e0a83c; --red:#c6453a; --green:#4caf6d; --yellow:#d9b23c;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse 90% 40% at 50% -5%, #1e4630 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 47px, rgba(120,180,130,.05) 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(120,180,130,.05) 47px 48px),
+    linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+  color:var(--ink); min-height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+}
+.wrap{max-width:520px;margin:0 auto}
+/* ---- dog tag header ---- */
+.tag{
+  position:relative;background:linear-gradient(160deg,#22492f,#162e1e);
+  border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+  overflow:hidden;
+}
+.tag::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(255,255,255,.025) 14px 15px);}
+.tag .holes{position:absolute;top:12px;inset-inline-start:14px;display:flex;gap:8px}
+.tag .holes i{width:9px;height:9px;border-radius:50%;background:var(--bg);
+  box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.15)}
+.brand{display:flex;align-items:center;gap:12px;position:relative}
+.brand svg{flex:0 0 auto}
+.brand h1{margin:0;font-size:30px;letter-spacing:6px;font-weight:900;color:var(--ink)}
+.brand h1 span{color:var(--gold)}
+.dayline{position:relative;margin-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.daycount{font-size:20px;font-weight:800}
+.daycount b{color:var(--gold);font-size:26px}
+.dateline{color:var(--muted);font-size:13px}
+.phrase{position:relative;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;
+  font-size:16px;font-weight:700;line-height:1.7}
+.phrase::before{content:"أمر اليوم — ";color:var(--gold);font-weight:800}
+.banner{margin-top:12px;background:#3a2c10;border:1px solid var(--amber);color:#f3d9a4;
+  border-radius:12px;padding:10px 14px;font-weight:700;text-align:center}
+/* ---- section titles ---- */
+h2.sec{font-size:15px;letter-spacing:2px;color:var(--muted);margin:22px 4px 10px;font-weight:800}
+h2.sec::after{content:"";display:block;height:1px;background:linear-gradient(90deg,var(--line),transparent);margin-top:6px}
+/* ---- orders timeline ---- */
+.orders{position:relative;margin-top:6px}
+.orders::before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:63px;
+  width:2px;background:linear-gradient(180deg,var(--gold),var(--line) 30%,var(--line))}
+.order{display:flex;gap:12px;align-items:stretch;margin-bottom:10px;position:relative}
+.order .time{flex:0 0 52px;text-align:center;font-family:ui-monospace,Menlo,monospace;
+  font-size:13px;font-weight:700;color:var(--gold);padding-top:14px;direction:ltr}
+.order .dot{flex:0 0 12px;width:12px;height:12px;border-radius:50%;margin-top:16px;
+  background:var(--bg);border:2px solid var(--line);z-index:1}
+.order.done .dot{background:var(--green);border-color:var(--green)}
+.order .card{flex:1;background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;min-height:56px;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);transition:opacity .25s, transform .1s}
+.order .card:active{transform:scale(.985)}
+.order .txt{flex:1;font-size:16px;font-weight:700;line-height:1.55}
+.order .sub{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.order.done .card{opacity:.45}
+.order.done .txt{text-decoration:line-through;text-decoration-thickness:2px}
+.check{flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:900}
+.order.done .check{background:var(--green);border-color:var(--green)}
+.order.disabled .card{opacity:.55;cursor:default}
+/* challenges */
+.challenges{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.chal{background:linear-gradient(160deg,#3a2f12,#2a2210);border:1.5px dashed var(--amber);
+  border-radius:var(--radius);padding:12px;cursor:pointer;position:relative;transition:opacity .25s}
+.chal .lbl{font-size:11px;letter-spacing:1px;color:var(--amber);font-weight:900;margin-bottom:6px}
+.chal .txt{font-size:15px;font-weight:700;line-height:1.6}
+.chal .check{margin-top:10px;border-color:var(--amber)}
+.chal.done{opacity:.45}
+.chal.done .txt{text-decoration:line-through;text-decoration-thickness:2px}
+.chal.done .check{background:var(--amber);border-color:var(--amber);color:#20180a}
+.chal.disabled{opacity:.55;cursor:default}
+/* report */
+.report{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px}
+.report textarea{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;
+  color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;resize:none;min-height:52px;
+  -webkit-user-select:text;user-select:text}
+.report textarea::placeholder{color:var(--muted)}
+.slips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.slip{border:1.5px solid #6e352f;background:rgba(198,69,58,.08);color:#e8b4ae;border-radius:12px;
+  padding:11px 8px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.slip.on{background:var(--red);border-color:var(--red);color:#fff}
+.slip:disabled{opacity:.5}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.cal button{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.22);
+  color:var(--muted);font:inherit;font-weight:800;font-size:15px;cursor:pointer;position:relative}
+.cal button.full{background:var(--green);border-color:var(--green);color:#0b2012}
+.cal button.part{background:var(--yellow);border-color:var(--yellow);color:#2a2005}
+.cal button.missed{background:var(--red);border-color:var(--red);color:#fff}
+.cal button.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+.cal button.sel{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;gap:16px;justify-content:center;margin-top:10px;color:var(--muted);font-size:13px;font-weight:700}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+/* level screen */
+.levelbox{text-align:center;padding-top:8px}
+.helmetwrap{display:flex;justify-content:center;align-items:flex-end;min-height:190px}
+.levelnum{font-size:22px;font-weight:900;margin-top:6px}
+.levelnum b{color:var(--gold);font-size:34px}
+.bar{height:16px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:16px 6px 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7a5a1d,var(--gold));border-radius:99px;transition:width .6s}
+.barlbl{color:var(--muted);font-size:13px;font-weight:700}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.counter{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:16px;padding:16px 10px;text-align:center}
+.counter .name{font-size:14px;font-weight:900;letter-spacing:1px;color:var(--muted)}
+.counter .big{font-size:34px;font-weight:900;color:var(--gold);margin:6px 0 0;line-height:1}
+.counter .unit{font-size:13px;color:var(--muted);font-weight:700}
+.counter .hrs{margin-top:8px;font-size:15px;font-weight:800}
+.resetbtn{display:block;width:100%;margin-top:26px;background:transparent;border:1.5px solid #6e352f;
+  color:#e8b4ae;border-radius:14px;padding:14px;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background:linear-gradient(180deg,transparent,rgba(10,24,15,.92) 30%)}
+.navin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  background:#162e1e;border:1px solid var(--line);border-radius:18px;padding:6px;
+  box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.navin button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:900;
+  font-size:16px;padding:12px;border-radius:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.navin button.on{background:linear-gradient(160deg,#2c5a3a,#1d3d29);color:var(--ink)}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(5,12,7,.82);z-index:50;display:none;
+  align-items:center;justify-content:center;padding:22px}
+.overlay.show{display:flex}
+.modal{background:linear-gradient(165deg,#22492f,#142a1b);border:1.5px solid var(--gold);
+  border-radius:20px;padding:26px 22px;max-width:420px;width:100%;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.modal h3{margin:0 0 10px;font-size:22px;font-weight:900}
+.modal p{margin:0 0 20px;color:var(--muted);line-height:1.8;font-weight:600}
+.modal .btns{display:grid;gap:10px}
+.modal button{font:inherit;font-weight:900;font-size:16px;padding:14px;border-radius:14px;cursor:pointer;border:0}
+.btn-gold{background:linear-gradient(160deg,#e8bc5a,var(--gold));color:#241a05}
+.btn-ghost{background:transparent;border:1.5px solid var(--line)!important;color:var(--ink)}
+.btn-red{background:var(--red);color:#fff}
+.salute{animation:salute 1s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes salute{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(-8px)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ ORDERS SCREEN ============ -->
+  <section id="screen-orders">
+    <div class="tag">
+      <div class="holes"><i></i><i></i></div>
+      <div class="brand">
+        <span id="brand-helmet"></span>
+        <h1>SOLD<span>A</span>T</h1>
+      </div>
+      <div class="dayline">
+        <div class="daycount">اليوم <b id="day-num">1</b> من 30</div>
+        <div class="dateline" id="day-date"></div>
+      </div>
+      <div class="phrase" id="phrase"></div>
+    </div>
+    <div class="banner hidden" id="banner"></div>
+
+    <h2 class="sec">أوامر اليوم</h2>
+    <div class="orders" id="orders"></div>
+
+    <h2 class="sec">تقرير الليل — 22:10</h2>
+    <div class="report">
+      <textarea id="report-line" rows="2" placeholder="سطر واحد عن اليوم… (اختياري)"></textarea>
+      <div class="slips">
+        <button class="slip" id="slip-smoking">زللت: تدخين</button>
+        <button class="slip" id="slip-nofap">زللت: no fap</button>
+      </div>
+    </div>
+
+    <h2 class="sec">تقويم المهمة — 30 يوماً</h2>
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i style="background:var(--green)"></i>كامل</span>
+      <span><i style="background:var(--yellow)"></i>ناقص</span>
+      <span><i style="background:var(--red)"></i>ضائع</span>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL SCREEN ============ -->
+  <section id="screen-level" class="hidden">
+    <div class="tag">
+      <div class="holes"><i></i><i></i></div>
+      <div class="brand">
+        <span id="brand-helmet2"></span>
+        <h1>SOLD<span>A</span>T</h1>
+      </div>
+      <div class="dayline">
+        <div class="daycount">اليوم <b id="day-num2">1</b> من 30</div>
+        <div class="dateline">ملف الجندي</div>
+      </div>
+    </div>
+
+    <div class="levelbox">
+      <div class="helmetwrap" id="helmet-big"></div>
+      <div class="levelnum">المستوى <b id="level-num">1</b> من 10</div>
+      <div class="bar"><i id="bar-fill" style="width:0%"></i></div>
+      <div class="barlbl" id="bar-lbl"></div>
+    </div>
+
+    <h2 class="sec">عدادا الصمود</h2>
+    <div class="counters">
+      <div class="counter">
+        <div class="name">بلا تدخين</div>
+        <div class="big" id="cnt-smoke-d">0</div>
+        <div class="unit">يوم</div>
+        <div class="hrs" id="cnt-smoke-h">و 0 ساعة</div>
+      </div>
+      <div class="counter">
+        <div class="name">عداد no fap</div>
+        <div class="big" id="cnt-nofap-d">0</div>
+        <div class="unit">يوم</div>
+        <div class="hrs" id="cnt-nofap-h">و 0 ساعة</div>
+      </div>
+    </div>
+
+    <button class="resetbtn" id="reset-btn">إعادة الشهر من صفر</button>
+  </section>
+</div>
+
+<nav><div class="navin">
+  <button id="nav-orders" class="on">الأوامر</button>
+  <button id="nav-level">المستوى</button>
+</div></nav>
+
+<!-- missed day modal -->
+<div class="overlay" id="missed-overlay">
+  <div class="modal">
+    <h3>أيها الجندي، ضاع يوم كامل</h3>
+    <p id="missed-text">مرّ يوم بلا أي تنفيذ. القاعدة التي وضعتها بنفسك: الشهر يبدأ من صفر. القرار لك.</p>
+    <div class="btns">
+      <button class="btn-red" id="missed-restart">إعادة الشهر من صفر</button>
+      <button class="btn-ghost" id="missed-continue">أكمل رغم ذلك</button>
+    </div>
+  </div>
+</div>
+
+<!-- reset confirm modal -->
+<div class="overlay" id="reset-overlay">
+  <div class="modal">
+    <h3>إعادة الشهر من صفر؟</h3>
+    <p>سيُمسح كل شيء: الأوامر، المستوى، والعدادان. وتبدأ المهمة من اليوم.</p>
+    <div class="btns">
+      <button class="btn-red" id="reset-yes">نعم، أعد من صفر</button>
+      <button class="btn-ghost" id="reset-no">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- level up celebration -->
+<div class="overlay" id="levelup-overlay">
+  <div class="modal">
+    <div class="salute" id="levelup-helmet"></div>
+    <h3 id="levelup-title">ترقية!</h3>
+    <p id="levelup-text">أحسنت أيها الجندي. واصل، فالطريق لا يزال طويلاً.</p>
+    <div class="btns">
+      <button class="btn-gold" id="levelup-ok">حاضر، أيها القائد</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+const CHALLENGES = [
+"رتب درجاً واحداً","اكتب هدفك من الشهر في سطر","نظف حذاءك","رتب ملابسك في الخزانة",
+"احذف 10 صور لا تحتاجها من هاتفك","اكتب 3 أخطاء تريد إصلاحها","نظف مكتبك أو طاولتك",
+"رتب حقيبتك","اكتب خطة الغد قبل النوم","نظف مرآة الحمام","رتب أوراقك المهمة في مكان واحد",
+"اكتب ما تعلمته هذا الأسبوع","نظف هاتفك من الخارج","رتب سريرك بعناية مضاعفة",
+"اكتب رسالة شكر لشخص ساعدك","نظف باب غرفتك ومقبضه","رتب أدوات الحمام",
+"اكتب عادة سيئة وخطتك لتركها","نظف نافذة غرفتك","رتب ملابس الغد كاملة",
+"اكتب 5 كلمات إنجليزية جديدة","نظف المطبخ بعد استعماله","رتب مكان نومك قبل النوم",
+"اكتب أكبر إنجاز هذا الشهر","نظف حذاء الرياضة","رتب إشعارات هاتفك وأوقف ما يزعجك",
+"اكتب ما ستفعله بعد انتهاء الشهر","نظف غرفتك تنظيفاً كاملاً","رتب كل شيء في مكانه قبل النوم",
+"اكتب تقرير الشهر كاملاً","رتب رفاً واحداً","اكتب قائمة بما تملكه ولا تحتاجه",
+"نظف لوحة مفاتيح أو شاشة هاتفك","رتب جواربك وملابسك الداخلية","احذف 5 تطبيقات لا تستعملها",
+"اكتب سبب بدئك هذا الشهر","نظف تحت سريرك","رتب أدواتك الشخصية","اكتب جدول أسبوعك القادم",
+"نظف حوض الحمام","رتب صورك في ألبومات","اكتب درساً تعلمته من خطأ","نظف غطاء هاتفك",
+"غير غطاء وسادتك","اكتب أسماء من تريد شكرهم","نظف مفتاح الباب ومقبضه","رتب مناشفك",
+"اكتب خطة لعادة جديدة","نظف زجاج النافذة من الداخل","جهز حقيبة الغد كاملة",
+"اكتب 5 جمل بالإنجليزية","نظف سطح المطبخ","رتب غرفتك قبل النوم في 5 دقائق",
+"اكتب تقدمك حتى اليوم","نظف حذاء العمل","رتب تطبيقات هاتفك","اكتب هدف الشهر القادم",
+"نظف غرفتك وافتح النافذة","ضع كل شيء في مكانه طوال اليوم","اكتب وعدك لنفسك بعد الشهر"];
+const PHRASES = [
+"أيها الجندي، الانضباط يبدأ قبل أن يرنّ المنبه في رأسك.",
+"لا مفاوضة مع الكسل. نفّذ الأمر ثم فكّر.",
+"السرير المرتب أول انتصار في اليوم. لا تخسره.",
+"جسدك سلاحك. اشحذه كل صباح.",
+"سيجارة واحدة تهدم ما بنيته. ممنوع.",
+"الأعذار للمدنيين. أنت جندي الآن.",
+"من يستيقظ في وقته يملك يومه كاملاً.",
+"لا تنتظر الحماس. الأمر واضح: تحرّك.",
+"كل يوم كامل خطوة نحو رجل مختلف.",
+"الهاتف يخدمك، لا يقودك. أغلقه في وقته.",
+"النوم في وقته جزء من المعركة، لا هروب منها.",
+"راجع يومك بصدق. الكذب على النفس خيانة.",
+"الترتيب حولك ترتيب في رأسك.",
+"عشر دقائق رياضة اليوم خير من ندم الغد.",
+"الإنجليزية سلاح جديد. تدرّب عليه كل يوم.",
+"لا يوم خفيف. كل الأيام سواسية.",
+"من صبر على الملل انتصر على نفسه.",
+"اكتب تقريرك. الجندي يعرف أين أخطأ.",
+"الغرفة النظيفة معسكر محترم.",
+"نصف الشهر ليس نهاية. لا ترخِ قبضتك.",
+"العادة تُبنى بالتكرار، لا بالنية.",
+"إذا تعبت، تذكّر لماذا بدأت.",
+"لا تقارن نفسك بأحد. قارن نفسك بأمس.",
+"الأمر الصغير المنفَّذ خير من الخطة الكبيرة المهملة.",
+"حافظ على عدّادك. كل ساعة صمود تُحسب.",
+"الانضباط حرية مقنّعة. التزم.",
+"أسبوع أخير يقترب. شدّ الحزام.",
+"لا تفسد ثلاثين يوماً في لحظة ضعف.",
+"غداً آخر يوم. اختم كما بدأت: بقوة.",
+"أيها الجندي، أتممت المهمة. قف مرفوع الرأس."];
+const LEVEL_THRESHOLDS = [0,150,400,800,1400,2200,3200,4400,5600,6400];
+const DEFAULT_START = "2026-12-24";
+const KEY = "soldat-v1";
+
+/* ================= STATE ================= */
+function freshState(start){
+  return {start:start, days:{}, lastVisit:null, seenLevel:1, handledMissed:[]};
+}
+let S;
+try{ S = JSON.parse(localStorage.getItem(KEY)) || freshState(DEFAULT_START); }
+catch(e){ S = freshState(DEFAULT_START); }
+if(!S.days) S = freshState(DEFAULT_START);
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ================= DATES ================= */
+function pad(n){ return String(n).padStart(2,"0"); }
+function dateStr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseDate(s){ const p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function todayStr(){ return dateStr(new Date()); }
+function dayNumOf(dateS){
+  return Math.round((parseDate(dateS) - parseDate(S.start)) / 86400000) + 1;
+}
+function dateOfDay(n){
+  const d = parseDate(S.start); d.setDate(d.getDate() + n - 1); return d;
+}
+function todayNum(){ return dayNumOf(todayStr()); }
+let selected = Math.min(30, Math.max(1, todayNum()));
+
+/* ================= ORDERS ================= */
+function ordersFor(n){
+  const d = dateOfDay(n);
+  const push = 5 + (n-1), squat = 10 + 2*(n-1), plank = 20 + 5*(n-1);
+  const list = [
+    {id:"wake",     time:"06:00", txt:"الاستيقاظ", sub:"06:00 بالضبط، بلا سماح", pts:30},
+    {id:"bed",      time:"06:00", txt:"ترتيب السرير والغرفة", pts:10},
+    {id:"hyg-am",   time:"صباحاً", txt:"غسل الأسنان والوجه", pts:8},
+    {id:"sport",    time:"06:10", txt:"رياضة 10 دقائق في البيت",
+     sub:push+" ضغط · "+squat+" سكوات · "+plank+" ثانية بلانك", pts:25},
+    {id:"nosmoke",  time:"طوال اليوم", txt:"ممنوع التدخين نهائياً", pts:25},
+    {id:"chal1",    chal:true, txt:CHALLENGES[(n-1)*2], pts:15},
+    {id:"chal2",    chal:true, txt:CHALLENGES[(n-1)*2+1], pts:15},
+  ];
+  if(d.getDay() === 3)
+    list.push({id:"deepclean", time:"الأربعاء", txt:"التنظيف العميق الأسبوعي", sub:"في أي وقت اليوم", pts:20});
+  list.push(
+    {id:"english",  time:"19:00", txt:"الإنجليزية 30 دقيقة", sub:"19:00 – 19:30", pts:20},
+    {id:"reading",  time:"22:00", txt:"قراءة 10 دقائق في الهاتف", sub:"22:00 – 22:10", pts:12},
+    {id:"report",   time:"22:10", txt:"تقرير الليل", sub:"علّم على الأوامر واكتب سطرك", pts:15},
+    {id:"clothes",  time:"22:10", txt:"تحضير ملابس الغد", pts:8},
+    {id:"hyg-pm",   time:"22:10", txt:"غسل الأسنان والوجه", sub:"قبل النوم", pts:8},
+    {id:"phoneban", time:"22:30", txt:"الهاتف ممنوع", sub:"22:30 – 23:00", pts:20},
+    {id:"sleep",    time:"23:00", txt:"النوم", sub:"23:00 بالضبط", pts:25}
+  );
+  return list;
+}
+function dayData(n){
+  if(!S.days[n]) S.days[n] = {ticks:{}, report:"", slipSmoking:false, slipNoFap:false};
+  return S.days[n];
+}
+function tickCount(n){
+  const t = (S.days[n] && S.days[n].ticks) || {};
+  return ordersFor(n).filter(o => t[o.id]).length;
+}
+function totalPoints(){
+  let sum = 0;
+  for(let n=1;n<=30;n++){
+    const t = (S.days[n] && S.days[n].ticks) || {};
+    ordersFor(n).forEach(o => { if(t[o.id]) sum += o.pts; });
+  }
+  return sum;
+}
+function levelOf(pts){
+  let lv = 1;
+  LEVEL_THRESHOLDS.forEach((th,i)=>{ if(pts >= th) lv = i+1; });
+  return lv;
+}
+
+/* ================= SOUND / VIBRATION ================= */
+let audioCtx = null;
+function beep(freq, dur, delay){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = audioCtx.currentTime + (delay||0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+function tickFeedback(on){
+  if(on){ beep(880,.12); beep(1320,.14,.07); } else { beep(440,.12); }
+  if(navigator.vibrate) navigator.vibrate(on ? 35 : 15);
+}
+
+/* ================= HELMET SVG ================= */
+function helmetSVG(size, level){
+  const stripes = Math.min(level,10);
+  let marks = "";
+  for(let i=0;i<stripes;i++){
+    const x = 30 + i*4.6;
+    marks += '<rect x="'+x+'" y="58" width="2.6" height="9" rx="1.3" fill="#d9a441"/>';
+  }
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true">'
+    + '<path d="M50 14 C30 14 18 30 17 52 L83 52 C82 30 70 14 50 14 Z" fill="#3d6b4a"/>'
+    + '<path d="M50 14 C38 14 28 22 23 34 C32 26 42 22 50 22 C58 22 68 26 77 34 C72 22 62 14 50 14 Z" fill="#4c8560"/>'
+    + '<rect x="44" y="10" width="12" height="12" rx="3" fill="#2c5238"/>'
+    + '<path d="M10 52 Q50 62 90 52 L90 60 Q50 71 10 60 Z" fill="#2c5238"/>'
+    + '<path d="M50 30 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5-3.4 -6.5 3.4 1.3-7.2 -5.3-5.1 7.3-1 Z" fill="#d9a441"/>'
+    + marks + '</svg>';
+}
+
+/* ================= RENDER ================= */
+const $ = id => document.getElementById(id);
+const AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+function render(){
+  const n = selected;
+  const d = dateOfDay(n);
+  $("day-num").textContent = n;
+  $("day-num2").textContent = n;
+  $("day-date").textContent = AR_DAYS[d.getDay()]+" "+d.getDate()+" "+AR_MONTHS[d.getMonth()]+" "+d.getFullYear();
+  $("phrase").textContent = PHRASES[n-1];
+  $("brand-helmet").innerHTML = helmetSVG(44, levelOf(totalPoints()));
+  $("brand-helmet2").innerHTML = helmetSVG(44, levelOf(totalPoints()));
+
+  const banner = $("banner");
+  if(todayNum() < 1){
+    banner.textContent = "المهمة تبدأ يوم الخميس 24 دجنبر. الليلة: الهاتف ممنوع 22:30، والنوم 23:00.";
+    banner.classList.remove("hidden");
+  } else if(todayNum() > 30){
+    banner.textContent = "انتهت أيام المهمة الثلاثون أيها الجندي. القرار فيما بعد لك.";
+    banner.classList.remove("hidden");
+  } else banner.classList.add("hidden");
+
+  const editable = n <= todayNum();
+  const data = dayData(n);
+  const box = $("orders"); box.innerHTML = "";
+  let chalWrap = null;
+  ordersFor(n).forEach(o=>{
+    if(o.chal){
+      if(!chalWrap){ chalWrap = document.createElement("div"); chalWrap.className="challenges"; box.appendChild(chalWrap); }
+      const c = document.createElement("div");
+      c.className = "chal" + (data.ticks[o.id] ? " done" : "") + (editable ? "" : " disabled");
+      c.innerHTML = '<div class="lbl">مهمة خاصة</div><div class="txt"></div>'
+        + '<div class="check">'+(data.ticks[o.id] ? "✓" : "")+'</div>';
+      c.querySelector(".txt").textContent = o.txt;
+      if(editable) c.onclick = ()=> toggleTick(n, o.id);
+      chalWrap.appendChild(c);
+      return;
+    }
+    chalWrap = null;
+    const row = document.createElement("div");
+    row.className = "order" + (data.ticks[o.id] ? " done" : "") + (editable ? "" : " disabled");
+    row.innerHTML = '<div class="time"></div><div class="dot"></div>'
+      + '<div class="card"><div class="txt"></div>'
+      + '<div class="check">'+(data.ticks[o.id] ? "✓" : "")+'</div></div>';
+    row.querySelector(".time").textContent = o.time;
+    const txt = row.querySelector(".txt");
+    txt.textContent = o.txt;
+    if(o.sub){ const s=document.createElement("span"); s.className="sub"; s.textContent=o.sub; txt.appendChild(s); }
+    if(editable) row.querySelector(".card").onclick = ()=> toggleTick(n, o.id);
+    box.appendChild(row);
+  });
+
+  /* report */
+  const ta = $("report-line");
+  if(document.activeElement !== ta) ta.value = data.report || "";
+  ta.disabled = !editable;
+  const ss = $("slip-smoking"), sf = $("slip-nofap");
+  ss.className = "slip" + (data.slipSmoking ? " on" : "");
+  sf.className = "slip" + (data.slipNoFap ? " on" : "");
+  ss.disabled = sf.disabled = !editable;
+
+  /* calendar */
+  const cal = $("cal"); cal.innerHTML = "";
+  for(let i=1;i<=30;i++){
+    const b = document.createElement("button");
+    b.textContent = i;
+    const total = ordersFor(i).length, done = tickCount(i);
+    if(i < todayNum()){
+      b.className = done === total ? "full" : (done > 0 ? "part" : "missed");
+    } else if(i === todayNum()){
+      b.className = done === total ? "full" : (done > 0 ? "part" : "");
+      b.classList.add("today");
+    }
+    if(i === selected) b.classList.add("sel");
+    b.onclick = ()=>{ selected = i; render(); window.scrollTo({top:0,behavior:"smooth"}); };
+    cal.appendChild(b);
+  }
+
+  renderLevel();
+}
+
+function counterStart(kind){
+  let latest = null;
+  for(let n=1;n<=30;n++){
+    const dd = S.days[n];
+    if(dd && dd[kind] && dd[kind+"At"]) latest = Math.max(latest||0, dd[kind+"At"]);
+  }
+  if(latest) return latest;
+  const s = parseDate(S.start); s.setHours(6,0,0,0);
+  return s.getTime();
+}
+function renderLevel(){
+  const pts = totalPoints(), lv = levelOf(pts);
+  const size = 70 + lv*13; /* helmet grows with progress: 83 → 200 */
+  $("helmet-big").innerHTML = helmetSVG(size, lv);
+  $("level-num").textContent = lv;
+  if(lv >= 10){
+    $("bar-fill").style.width = "100%";
+    $("bar-lbl").textContent = "بلغت أعلى مستوى أيها الجندي";
+  } else {
+    const cur = LEVEL_THRESHOLDS[lv-1], next = LEVEL_THRESHOLDS[lv];
+    const pct = Math.min(100, Math.max(0, (pts-cur)/(next-cur)*100));
+    $("bar-fill").style.width = pct + "%";
+    $("bar-lbl").textContent = "التقدم نحو المستوى " + (lv+1);
+  }
+  [["slipSmoking","cnt-smoke"],["slipNoFap","cnt-nofap"]].forEach(([kind,prefix])=>{
+    const diff = Math.max(0, Date.now() - counterStart(kind));
+    const days = Math.floor(diff/86400000);
+    const hours = Math.floor(diff%86400000/3600000);
+    $(prefix+"-d").textContent = days;
+    $(prefix+"-h").textContent = "و " + hours + " ساعة";
+  });
+}
+
+/* ================= ACTIONS ================= */
+function toggleTick(n, id){
+  const data = dayData(n);
+  const before = levelOf(totalPoints());
+  data.ticks[id] = !data.ticks[id];
+  if(!data.ticks[id]) delete data.ticks[id];
+  save();
+  tickFeedback(!!data.ticks[id]);
+  render();
+  const after = levelOf(totalPoints());
+  if(after > before && after > S.seenLevel){
+    S.seenLevel = after; save();
+    $("levelup-helmet").innerHTML = helmetSVG(120, after);
+    $("levelup-title").textContent = "ترقية! المستوى " + after;
+    $("levelup-overlay").classList.add("show");
+    beep(660,.16); beep(880,.16,.14); beep(1100,.22,.28);
+    if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  }
+  if(after < S.seenLevel){ S.seenLevel = after; save(); }
+}
+$("report-line").addEventListener("input", e=>{
+  dayData(selected).report = e.target.value; save();
+});
+function toggleSlip(kind){
+  const data = dayData(selected);
+  data[kind] = !data[kind];
+  if(data[kind]) data[kind+"At"] = Date.now(); else delete data[kind+"At"];
+  save(); tickFeedback(false); render();
+}
+$("slip-smoking").onclick = ()=> toggleSlip("slipSmoking");
+$("slip-nofap").onclick = ()=> toggleSlip("slipNoFap");
+
+function showScreen(which){
+  $("screen-orders").classList.toggle("hidden", which !== "orders");
+  $("screen-level").classList.toggle("hidden", which !== "level");
+  $("nav-orders").classList.toggle("on", which === "orders");
+  $("nav-level").classList.toggle("on", which === "level");
+  if(which === "level") renderLevel();
+  window.scrollTo(0,0);
+}
+$("nav-orders").onclick = ()=> showScreen("orders");
+$("nav-level").onclick = ()=> showScreen("level");
+$("levelup-ok").onclick = ()=> $("levelup-overlay").classList.remove("show");
+
+function doReset(){
+  S = freshState(todayStr());
+  S.lastVisit = todayStr();
+  selected = 1;
+  save(); render(); showScreen("orders");
+}
+$("reset-btn").onclick = ()=> $("reset-overlay").classList.add("show");
+$("reset-no").onclick = ()=> $("reset-overlay").classList.remove("show");
+$("reset-yes").onclick = ()=>{ $("reset-overlay").classList.remove("show"); doReset(); };
+
+/* ================= MISSED DAY CHECK ================= */
+function missedDays(){
+  const out = [];
+  for(let n=1;n<=30 && n<todayNum();n++){
+    if(tickCount(n) === 0 && !S.handledMissed.includes(n)) out.push(n);
+  }
+  return out;
+}
+let pendingMissed = [];
+function checkMissed(){
+  pendingMissed = missedDays();
+  if(pendingMissed.length){
+    $("missed-text").textContent =
+      "مرّ اليوم " + pendingMissed[0] + " بلا أي تنفيذ. القاعدة التي وضعتها بنفسك: "
+      + "الشهر يبدأ من صفر. القرار لك أيها الجندي.";
+    $("missed-overlay").classList.add("show");
+  }
+}
+$("missed-restart").onclick = ()=>{
+  $("missed-overlay").classList.remove("show"); doReset();
+};
+$("missed-continue").onclick = ()=>{
+  S.handledMissed = S.handledMissed.concat(pendingMissed);
+  save();
+  $("missed-overlay").classList.remove("show");
+  render();
+};
+
+/* ================= INIT ================= */
+S.lastVisit = todayStr(); save();
+render();
+checkMissed();
+setInterval(renderLevel, 60000);
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
